@@ -1,0 +1,25 @@
+name: Documentation validation
+
+on:
+  push:
+    paths: ["README.md", "docs/**", ".github/workflows/docs-validation.yml"]
+  pull_request:
+    paths: ["README.md", "docs/**", ".github/workflows/docs-validation.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s docs/ENGINEERING_BASELINE.md
+          if grep -nE '[[:blank:]]+$' README.md docs/ENGINEERING_BASELINE.md; then exit 1; fi
+          echo "Required documentation passed."
